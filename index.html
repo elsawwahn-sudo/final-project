@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodePath — Your Programming Journey</title>
+<script src="team-data.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg2: #111520;
+    --bg3: #181d2a;
+    --card: #161b27;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --accent: #00e5a0;
+    --accent2: #4f8cff;
+    --accent3: #ff6b6b;
+    --text: #e8eaf0;
+    --muted: #6b7390;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* ── WELCOME MODAL ── */
+  .welcome-modal {
+    position: fixed; inset: 0;
+    background: rgba(11,14,20,0.95);
+    backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; visibility: hidden;
+    transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .welcome-modal.show { opacity: 1; visibility: visible; }
+  .welcome-card {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 20px; padding: 3rem 2.5rem;
+    max-width: 420px; width: 90%; text-align: center;
+    transform: scale(0.9) translateY(20px); transition: transform 0.4s;
+  }
+  .welcome-modal.show .welcome-card { transform: scale(1) translateY(0); }
+  .welcome-icon { font-size: 4rem; margin-bottom: 1.5rem; display: block; }
+  .welcome-title { font-size: clamp(1.5rem,4vw,2rem); font-weight: 800; color: var(--text); margin-bottom: 1rem; line-height: 1.2; }
+  .welcome-subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 2rem; line-height: 1.6; }
+  .name-input {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 1rem 1.25rem; font-size: 1rem;
+    color: var(--text); font-family: var(--mono); text-align: center;
+    margin-bottom: 1.5rem; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .name-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,160,0.1); }
+  .welcome-btn {
+    background: var(--accent); color: #0b0e14; border: none;
+    padding: 1rem 2.5rem; border-radius: 12px; font-weight: 700;
+    font-size: 1rem; font-family: var(--sans); cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s; width: 100%;
+  }
+  .welcome-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+  .welcome-greeting {
+    font-family: var(--mono); font-size: 1rem; color: var(--accent);
+    font-weight: 700; margin-top: 1rem;
+    opacity: 0; transform: translateY(10px); transition: all 0.4s;
+  }
+  .welcome-greeting.show { opacity: 1; transform: translateY(0); }
+
+  /* ── TEAM FAB ── */
+  .team-fab {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 500;
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #d100ff, #8b00cc);
+    border: 2px solid rgba(209,0,255,0.5);
+    border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 0 20px rgba(209,0,255,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: pulseGlow 2.5s ease-in-out infinite;
+  }
+  .team-fab:hover { transform: scale(1.12); box-shadow: 0 0 35px rgba(209,0,255,0.7); }
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 0 20px rgba(209,0,255,0.4); }
+    50%      { box-shadow: 0 0 35px rgba(209,0,255,0.75); }
+  }
+
+  /* ── TEAM MODAL ── */
+  .team-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(11,14,20,0.92);
+    backdrop-filter: blur(18px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 900; opacity: 0; visibility: hidden;
+    transition: all 0.35s ease; padding: 1rem;
+  }
+  .team-modal-overlay.show { opacity: 1; visibility: visible; }
+  .team-modal {
+    background: #0f0014; border: 1px solid rgba(209,0,255,0.4);
+    border-radius: 24px; padding: 2.5rem 2rem;
+    max-width: 700px; width: 100%; max-height: 88vh; overflow-y: auto;
+    transform: scale(0.88) translateY(30px); transition: transform 0.35s ease;
+    box-shadow: 0 0 60px rgba(209,0,255,0.25); position: relative;
+  }
+  .team-modal-overlay.show .team-modal { transform: scale(1) translateY(0); }
+  .team-modal-close {
+    position: absolute; top: 1.25rem; right: 1.25rem;
+    background: rgba(209,0,255,0.15); border: 1px solid rgba(209,0,255,0.3);
+    color: #d100ff; width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; cursor: pointer; transition: background 0.2s; font-family: var(--mono);
+  }
+  .team-modal-close:hover { background: rgba(209,0,255,0.3); }
+  .team-modal-header { text-align: center; margin-bottom: 2rem; }
+  .team-modal-title {
+    font-size: clamp(1.6rem,4vw,2.2rem); font-weight: 800;
+    color: #d100ff; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .team-modal-sub { font-family: var(--mono); font-size: 0.82rem; color: #ff4dff; letter-spacing: 0.1em; }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+  .team-card {
+    background: #120018; border: 1px solid rgba(209,0,255,0.3);
+    border-radius: 14px; padding: 1.1rem 0.9rem; text-align: center;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .team-card:hover { transform: translateY(-5px) scale(1.03); border-color: #ff4dff; box-shadow: 0 0 22px rgba(255,77,255,0.3); }
+  .team-avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(209,0,255,0.25), rgba(139,0,204,0.2));
+    border: 2px solid rgba(209,0,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 0.9rem; font-weight: 700;
+    color: #d100ff; margin: 0 auto 0.7rem;
+  }
+  .team-name { font-size: 0.78rem; font-weight: 700; color: #ffffff; line-height: 1.4; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(11,14,20,0.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem; height: 64px;
+  }
+  .nav-logo { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; text-decoration: none; }
+  .nav-logo span { color: var(--text); }
+  .nav-greeting { font-family: var(--mono); font-size: 0.9rem; color: var(--accent); font-weight: 600; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta { background: var(--accent); color: #0b0e14; padding: 0.45rem 1.2rem; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none; letter-spacing: 0.04em; transition: opacity 0.2s; }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 8rem 2rem 5rem; overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0,229,160,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,160,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-glow { position: absolute; width: 700px; height: 400px; background: radial-gradient(ellipse, rgba(0,229,160,0.12) 0%, transparent 70%); top: 20%; left: 50%; transform: translateX(-50%); pointer-events: none; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.25); color: var(--accent); font-family: var(--mono); font-size: 0.75rem; padding: 0.35rem 1rem; border-radius: 100px; margin-bottom: 2rem; letter-spacing: 0.08em; }
+  .hero-badge::before { content: '▶️'; font-size: 0.6rem; }
+  h1 { font-family: var(--sans); font-size: clamp(3rem,8vw,6rem); font-weight: 800; line-height: 1.0; letter-spacing: -0.03em; margin-bottom: 1.5rem; position: relative; }
+  h1 .accent { color: var(--accent); }
+  h1 .accent2 { color: var(--accent2); }
+  .hero-sub { max-width: 560px; color: var(--muted); font-size: 1.1rem; line-height: 1.7; margin-bottom: 3rem; position: relative; }
+  .hero-sub strong { color: var(--text); font-weight: 600; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+  .btn-primary { background: var(--accent); color: #0b0e14; padding: 0.85rem 2rem; border-radius: 8px; font-weight: 700; font-size: 0.95rem; text-decoration: none; transition: transform 0.2s, opacity 0.2s; display: inline-block; }
+  .btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
+  .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border2); padding: 0.85rem 2rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; text-decoration: none; transition: border-color 0.2s, background 0.2s; display: inline-block; }
+  .btn-secondary:hover { border-color: var(--accent); background: rgba(0,229,160,0.06); }
+  .hero-stats { display: flex; gap: 3rem; margin-top: 4rem; justify-content: center; position: relative; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: var(--mono); font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.2rem; }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+  .section-label { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .section-title { font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 1rem; line-height: 1.15; }
+  .section-desc { color: var(--muted); font-size: 1rem; max-width: 520px; line-height: 1.7; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 2.5rem; }
+  .pad { padding: 7rem 0; }
+
+  /* ── LANGUAGES ── */
+  .langs-intro { margin-bottom: 4rem; }
+  .lang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+  .lang-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.75rem; cursor: pointer;
+    transition: border-color 0.25s, transform 0.25s, background 0.25s;
+    position: relative; overflow: hidden; text-decoration: none; display: block;
+  }
+  .lang-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--card-accent, transparent) 0%, transparent 60%); opacity: 0; transition: opacity 0.3s; }
+  .lang-card:hover::before { opacity: 1; }
+  .lang-card:hover { border-color: var(--card-color, var(--accent)); transform: translateY(-4px); }
+  .lang-icon { font-size: 2.4rem; margin-bottom: 1rem; display: block; line-height: 1; }
+  .lang-name { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text); }
+  .lang-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin-bottom: 1.25rem; }
+  .lang-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .tag { font-family: var(--mono); font-size: 0.68rem; padding: 0.2rem 0.65rem; border-radius: 100px; background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+  .lang-level { position: absolute; top: 1.25rem; right: 1.25rem; font-family: var(--mono); font-size: 0.65rem; padding: 0.2rem 0.6rem; border-radius: 100px; font-weight: 700; letter-spacing: 0.06em; }
+  .level-easy { background: rgba(0,229,160,0.12); color: var(--accent); border: 1px solid rgba(0,229,160,0.25); }
+  .level-med  { background: rgba(79,140,255,0.12); color: var(--accent2); border: 1px solid rgba(79,140,255,0.25); }
+  .level-hard { background: rgba(255,107,107,0.12); color: var(--accent3); border: 1px solid rgba(255,107,107,0.25); }
+  #cs50   { --card-color:#8b5cf6; --card-accent:rgba(139,92,246,0.06); }
+  #py     { --card-color:#4f8cff; --card-accent:rgba(79,140,255,0.06); }
+  #js     { --card-color:#f0db4f; --card-accent:rgba(240,219,79,0.05); }
+  #java   { --card-color:#ff6b6b; --card-accent:rgba(255,107,107,0.06); }
+  #cpp    { --card-color:#00e5a0; --card-accent:rgba(0,229,160,0.06); }
+  #htmlcss{ --card-color:#ff9a56; --card-accent:rgba(255,154,86,0.06); }
+
+  /* ── ROADMAP ── */
+  .roadmap-section { background: var(--bg2); }
+  .roadmap-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .roadmap-path { display: flex; flex-direction: column; gap: 0; }
+  .road-step { display: flex; align-items: flex-start; gap: 1.25rem; padding: 1.25rem 0; position: relative; }
+  .road-step:not(:last-child)::after { content: ''; position: absolute; left: 18px; top: 52px; bottom: -1.25rem; width: 1px; background: linear-gradient(to bottom, var(--accent), transparent); opacity: 0.3; }
+  .step-num { width: 38px; height: 38px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+  .step-content h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .step-content p { font-size: 0.83rem; color: var(--muted); line-height: 1.5; }
+  .step-active .step-num { background: rgba(0,229,160,0.15); border-color: var(--accent); box-shadow: 0 0 16px rgba(0,229,160,0.25); }
+
+  /* ── PLAYLISTS ── */
+  .playlist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-top: 3rem; }
+  .playlist-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color 0.25s, transform 0.25s; text-decoration: none; display: block; }
+  .playlist-card:hover { border-color: var(--accent2); transform: translateY(-3px); }
+  .playlist-thumb { height: 160px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 3rem; position: relative; overflow: hidden; }
+  .playlist-thumb::after { content: '▶️'; position: absolute; width: 52px; height: 52px; background: rgba(0,0,0,0.7); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: white; border: 2px solid rgba(255,255,255,0.3); }
+  .playlist-info { padding: 1.25rem; }
+  .playlist-lang { font-family: var(--mono); font-size: 0.65rem; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .playlist-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.35; color: var(--text); }
+  .playlist-meta { font-size: 0.78rem; color: var(--muted); }
+  .playlist-section { display: none; padding: 7rem 0; }
+  .playlist-section.active { display: block; }
+  .section-back-btn { display: inline-flex; align-items: center; gap: 0.5rem; background: transparent; color: var(--muted); border: 1px solid var(--border2); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; margin-bottom: 2.5rem; font-family: var(--sans); transition: color 0.2s, border-color 0.2s; }
+  .section-back-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── MOTIVATION ── */
+  .motivation { background: linear-gradient(135deg, rgba(0,229,160,0.06) 0%, rgba(79,140,255,0.06) 100%); border-top: 1px solid rgba(0,229,160,0.15); border-bottom: 1px solid rgba(0,229,160,0.15); text-align: center; padding: 6rem 2rem; position: relative; overflow: hidden; }
+  .motivation::before { content: ''; position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .motivation-quote-wrapper { position: relative; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+  .motivation-quote { font-size: clamp(1.5rem,4vw,2.4rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; max-width: 760px; margin: 0 auto 1.5rem; position: relative; }
+  .motivation-quote .hi { color: var(--accent); }
+  .quote-cursor { display: inline-block; width: 3px; height: 1em; background: var(--accent); margin-left: 4px; vertical-align: text-bottom; animation: blink 0.9s step-end infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .motivation-sub { color: var(--muted); font-size: 1rem; max-width: 460px; margin: 0 auto; position: relative; }
+  .motivation-dots { display: flex; gap: 0.5rem; justify-content: center; margin-top: 2rem; position: relative; }
+  .mdot { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); cursor: pointer; transition: background 0.3s; }
+  .mdot.active { background: var(--accent); }
+  .motivation-nav { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; position: relative; }
+  .mnav-btn { background: transparent; border: 1px solid var(--border2); color: var(--muted); padding: 0.35rem 0.9rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-family: var(--sans); transition: all 0.2s; }
+  .mnav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── PROJECTS ── */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .project-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; transition: border-color 0.25s, transform 0.25s; position: relative; overflow: hidden; }
+  .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--proj-color, var(--accent)); border-radius: 16px 16px 0 0; opacity: 0.8; }
+  .project-card:hover { border-color: var(--proj-color, var(--accent)); transform: translateY(-4px); }
+  .proj-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .proj-lang-badge { font-family: var(--mono); font-size: 0.65rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 100px; background: rgba(var(--proj-rgb,0,229,160),0.12); color: var(--proj-color,var(--accent)); border: 1px solid rgba(var(--proj-rgb,0,229,160),0.3); letter-spacing: 0.08em; }
+  .proj-difficulty { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-left: auto; }
+  .project-card h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text); }
+  .project-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.25rem; }
+  .proj-skills { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .proj-skill { font-family: var(--mono); font-size: 0.65rem; padding: 0.18rem 0.6rem; border-radius: 100px; background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); }
+  .proj-steps { background: var(--bg3); border-radius: 10px; padding: 0.9rem 1rem; border: 1px solid var(--border); }
+  .proj-steps-title { font-family: var(--mono); font-size: 0.68rem; color: var(--accent); margin-bottom: 0.6rem; letter-spacing: 0.06em; }
+  .proj-step-item { font-size: 0.78rem; color: var(--muted); padding: 0.2rem 0; display: flex; align-items: flex-start; gap: 0.5rem; }
+  .proj-step-item::before { content: '→'; color: var(--proj-color, var(--accent)); flex-shrink: 0; font-family: var(--mono); font-size: 0.7rem; margin-top: 0.05rem; }
+  .proj-cs50 { --proj-color:#8b5cf6; --proj-rgb:139,92,246; }
+  .proj-py   { --proj-color:#4f8cff; --proj-rgb:79,140,255; }
+  .proj-js   { --proj-color:#f0db4f; --proj-rgb:240,219,79; }
+  .proj-java { --proj-color:#ff6b6b; --proj-rgb:255,107,107; }
+  .proj-cpp  { --proj-color:#00e5a0; --proj-rgb:0,229,160; }
+  .proj-html { --proj-color:#ff9a56; --proj-rgb:255,154,86; }
+  .proj-cta  { --proj-color:var(--accent); --proj-rgb:0,229,160; border-color:rgba(0,229,160,0.25); background:rgba(0,229,160,0.04); }
+
+  /* ── LAPTOP ── */
+  .laptop-section { background: linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%); padding: 4rem 3rem; border-radius: 30px; text-align: center; box-shadow: 0 30px 80px rgba(102,126,234,0.2); border: 1px solid rgba(255,255,255,0.15); position: relative; overflow: hidden; }
+  .laptop-glow { position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(255,217,61,0.1) 0%, transparent 50%); pointer-events: none; }
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin: 3rem auto; max-width: 900px; }
+  .spec-card { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 2rem 1.5rem; transition: transform 0.3s; backdrop-filter: blur(10px); }
+  .spec-card:hover { transform: translateY(-8px); }
+  .spec-card .s-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+  .spec-card .s-title { font-size: 1.4rem; font-weight: 800; color: #10b981; margin-bottom: 0.5rem; }
+  .spec-card .s-val { color: var(--text); font-weight: 600; }
+  .budget-box { background: rgba(255,217,61,0.15); border: 1px solid rgba(255,217,61,0.3); border-radius: 20px; padding: 2.5rem; margin: 3rem 0; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 3rem 2.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .footer-logo { font-family: var(--mono); color: var(--accent); font-weight: 700; font-size: 1rem; }
+  .footer-copy { font-size: 0.8rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: var(--muted); font-size: 0.82rem; text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  .hero > * { animation: fadeUp 0.7s both; }
+  .hero-badge { animation-delay:0.1s; }
+  h1            { animation-delay:0.25s; }
+  .hero-sub     { animation-delay:0.4s; }
+  .hero-btns    { animation-delay:0.55s; }
+  .hero-stats   { animation-delay:0.7s; }
+
+  .playlist-section-header { display:flex; align-items:center; gap:1rem; margin-bottom:2rem; flex-wrap:wrap; }
+  .lang-badge-big { font-size:2.5rem; }
+  .playlist-section-title { font-size:clamp(1.6rem,4vw,2.5rem); font-weight:800; letter-spacing:-0.02em; }
+
+  @media (max-width:768px) {
+    .nav-links { display:none; }
+    .nav-greeting { display:none; }
+    .roadmap-wrapper { grid-template-columns:1fr; gap:2rem; }
+    footer { flex-direction:column; gap:1.5rem; text-align:center; }
+    .team-grid { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+  }
+
+/* Badge الخاص بـ Team Leader */
+.leader-badge {
+    display: inline-block;
+    background: var(--accent); /* اللون الأخضر بتاع الموقع */
+    color: #0b0e14;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    box-shadow: 0 0 10px rgba(0, 229, 160, 0.3);
+}
+
+/* تمييز كارت القائد */
+.team-card.is-leader {
+    border-color: var(--accent) !important;
+    background: rgba(0, 229, 160, 0.05);
+}
+
+</style>
+</head>
+<body>
+
+<!-- WELCOME MODAL -->
+<div class="welcome-modal" id="welcomeModal">
+  <div class="welcome-card">
+    <div class="welcome-icon">🚀</div>
+    <h2 class="welcome-title">اهلا بيك يا بطل في CodePath!</h2>
+    <p class="welcome-subtitle">جاهز تبدأ رحلتك في عالم البرمجة؟ قول لنا اسمك عشان نبدأ الرحلة معاك 💚</p>
+    <input type="text" class="name-input" id="userName" placeholder="اسمك هنا..." maxlength="20">
+    <button class="welcome-btn" onclick="startJourney()">ابدأ الرحلة!</button>
+    <div class="welcome-greeting" id="welcomeGreeting"></div>
+  </div>
+</div>
+
+<!-- TEAM FAB -->
+<button class="team-fab" onclick="openTeamModal()" title="فريق العمل">👥</button>
+
+<!-- TEAM MODAL -->
+<div class="team-modal-overlay" id="teamModalOverlay" onclick="closeTeamModalOnBg(event)">
+  <div class="team-modal" id="teamModal">
+    <button class="team-modal-close" onclick="closeTeamModal()">✕</button>
+    <div class="team-modal-header">
+      <div class="team-modal-title">THE DEVS</div>
+      <div class="team-modal-sub">Programmers in Progress ✨</div>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Code<span>Path</span></a>
+  <div class="nav-links">
+    <a href="#languages">Languages</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#playlists-hub">Videos</a>
+    <a href="#projects">Projects</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span class="nav-greeting" id="navGreeting" style="display:none;"></span>
+    <a href="#languages" class="nav-cta">ابدأ التعلم →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <span class="hero-badge">منصة مجانية للتعلم الذاتي</span>
+  <h1>Your <span class="accent">Code</span><br>Your <span class="accent2">Path</span></h1>
+ <p class="hero-sub" style="direction: rtl; unicode-bidi: isolate;">
+  خارطة طريقك للتعلم الذاتي. اختصرنا عليك التوهة بمسارات منظمة و Playlists مختارة بعناية، عشان <strong>تبدأ تطبق بإيدك</strong> صح.
+</p>
+  <div class="hero-btns">
+    <a href="#languages" class="btn-primary">استكشف اللغات</a>
+    <a href="#roadmap" class="btn-secondary">شوف المسار</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">لغات</div></div>
+    <div class="stat-item"><div class="stat-num">30+</div><div class="stat-label">فيديوهات مختارة</div></div>
+    <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">إمكانياتك</div></div>
+  </div>
+</section>
+
+<!-- LAPTOP -->
+<section class="pad" id="laptop" style="background:var(--bg2);">
+  <div class="container">
+    <div class="laptop-section">
+      <div class="laptop-glow"></div>
+      <p class="section-label" style="color:#ffd93d!important;font-size:0.8rem;">// 05 — جهازك الشخصي</p>
+      <h2 class="section-title" style="color:#ffd93d;margin-bottom:1rem;">💻 مواصفات اللاب توب المثالية للبرمجة</h2>
+      <div class="spec-grid">
+        <div class="spec-card"><div class="s-icon">🧠</div><div class="s-title">الرام</div><div class="s-val">16 جيجا+ (8 جيجا الحد الأدنى)</div></div>
+        <div class="spec-card"><div class="s-icon">💾</div><div class="s-title">التخزين</div><div class="s-val">512 جيجا SSD</div></div>
+        <div class="spec-card"><div class="s-icon">🖥️</div><div class="s-title">المعالج</div><div class="s-val">Intel i5 12th / Ryzen 5 5000+</div></div>
+        <div class="spec-card"><div class="s-icon">🎮</div><div class="s-title">كارت الشاشة</div><div class="s-val">NVIDIA RTX 3050+ (للـ AI)</div></div>
+      </div>
+      <div class="budget-box">
+        <p style="color:#ffd93d;font-size:1.3rem;margin:0;font-weight:600;line-height:1.6;">💰 <strong>الميزانية: 30,000 - 60,000 جنيه</strong><br>مثالي لكل احتياجات البرمجة من الصفر للمحترف! 🔥</p>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;">
+        <a href="#languages" class="btn-primary" style="background:#ffd93d;color:#0b0e14;">ابدأ التعلم دلوقتي →</a>
+        <a href="https://www.amazon.eg/s?k=laptop+programming" target="_blank" class="btn-secondary" style="border-color:#ffd93d;color:#ffd93d;">شوف عروض اللاب توب</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LANGUAGES -->
+<section class="pad" id="languages">
+  <div class="container">
+    <div class="langs-intro">
+      <p class="section-label">// 01 — اختر لغتك</p>
+      <h2 class="section-title">اختار <span style="color:var(--accent)">نقطة البداية</span></h2>
+      <p class="section-desc">كل خبير كان مبتدئ. اختر اللغة اللي تطمح ليها واتبع الخارطة الخاصة بيك.</p>
+    </div>
+    <div class="lang-grid">
+      <a class="lang-card" id="cs50" href="#playlists-hub" onclick="showPlaylist('cs50');return false;">
+        <span class="lang-level level-easy">ابدأ هنا</span><span class="lang-icon">🎓</span>
+        <div class="lang-name">CS Fundamentals</div>
+        <p class="lang-desc">أساسيات علوم الكمبيوتر مع CS50 من هارفارد. البداية الصح لأي مبرمج جاد.</p>
+        <div class="lang-meta"><span class="tag">CS50</span><span class="tag">أساسيات</span><span class="tag">هارفارد</span></div>
+      </a>
+      <a class="lang-card" id="py" href="#playlists-hub" onclick="showPlaylist('py');return false;">
+        <span class="lang-level level-easy">سهل جداً</span><span class="lang-icon">🐍</span>
+        <div class="lang-name">Python</div>
+        <p class="lang-desc">أشهر لغة في العالم. مثالية للذكاء الاصطناعي وتحليل البيانات والأتمتة.</p>
+        <div class="lang-meta"><span class="tag">ذكاء اصطناعي</span><span class="tag">بيانات</span><span class="tag">أتمتة</span></div>
+      </a>
+      <a class="lang-card" id="js" href="#playlists-hub" onclick="showPlaylist('js');return false;">
+        <span class="lang-level level-easy">سهل جداً</span><span class="lang-icon">⚡</span>
+        <div class="lang-name">JavaScript</div>
+        <p class="lang-desc">لغة الويب. بني مواقع تفاعلية وتطبيقات موبايل وحلول كاملة.</p>
+        <div class="lang-meta"><span class="tag">الواجهة</span><span class="tag">الخلفية</span><span class="tag">موبايل</span></div>
+      </a>
+      <a class="lang-card" id="java" href="#playlists-hub" onclick="showPlaylist('java');return false;">
+        <span class="lang-level level-med">متوسط</span><span class="lang-icon">☕</span>
+        <div class="lang-name">Java</div>
+        <p class="lang-desc">قوة الشركات الكبيرة. أساس تطبيقات الأندرويد والأنظمة الضخمة.</p>
+        <div class="lang-meta"><span class="tag">أندرويد</span><span class="tag">شركات</span><span class="tag">خلفية</span></div>
+      </a>
+      <a class="lang-card" id="cpp" href="#playlists-hub" onclick="showPlaylist('cpp');return false;">
+        <span class="lang-level level-hard">متقدم</span><span class="lang-icon">⚙️</span>
+        <div class="lang-name">C++</div>
+        <p class="lang-desc">السرعة والقوة. محركات الألعاب وأنظمة التشغيل والمسابقات.</p>
+        <div class="lang-meta"><span class="tag">أنظمة</span><span class="tag">ألعاب</span><span class="tag">مسابقات</span></div>
+      </a>
+      <a class="lang-card" id="htmlcss" href="#playlists-hub" onclick="showPlaylist('htmlcss');return false;">
+        <span class="lang-level level-easy">ابدأ هنا</span><span class="lang-icon">🎨</span>
+        <div class="lang-name">HTML/CSS</div>
+        <p class="lang-desc">أساس كل موقع على الإنترنت. صمم وأنشئ صفحات ويب جميلة من اليوم الأول.</p>
+        <div class="lang-meta"><span class="tag">تصميم</span><span class="tag">تخطيط</span><span class="tag">متجاوب</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- MOTIVATION -->
+<div class="motivation">
+  <div class="motivation-quote-wrapper">
+    <div class="motivation-quote" id="motivationQuote">
+      <span id="quoteText"></span><span class="quote-cursor" id="quoteCursor"></span>
+    </div>
+  </div>
+  <p class="motivation-sub" id="motivationSub"></p>
+  <div class="motivation-dots" id="motivationDots"></div>
+  <div class="motivation-nav">
+    <button class="mnav-btn" onclick="prevQuote()">← السابقة</button>
+    <button class="mnav-btn" onclick="nextQuote()">التالية →</button>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<section class="pad roadmap-section" id="roadmap">
+  <div class="container">
+    <div class="roadmap-wrapper">
+      
+     <div class="roadmap-header" style="text-align: left;"> <p class="section-label" style="text-align: left;">// 02 — خريطة الطريق</p>
+  
+  <h2 class="section-title" style="display: inline-flex; direction: rtl; gap: 5px; align-items: center;">
+    <span>طريقك من الـ</span>
+    <span style="color:var(--accent)">Zero</span>
+    <span>للـ</span>
+    <span style="color:var(--accent)">Hero</span>
+  </h2>
+
+  <p class="section-desc" style="margin-bottom:2rem; text-align: left; max-width: 600px;">
+    سيبك من التشتت. اتبع مسار منظم بياخدك من أول سطر كود لحد ما تبني مشاريع حقيقية تشرف.
+  </p>
+  <a href="#projects" class="btn-primary" style="display: inline-block;">ابدأ رحلتك دلوقتي ←</a>
+</div>
+      <div class="roadmap-visual">
+        <div class="roadmap-path">
+          
+          <div class="road-step step-active">
+            <div class="step-num">01</div>
+            <div class="step-content" style="direction: rtl; text-align: right;">
+              <h4>حدد مجالك</h4>
+              <p>اختار اللغة اللي تناسب هدفك، سواء ويب، موبايل، أو تحليل بيانات.</p>
+            </div>
+          </div>
+          
+          <div class="road-step">
+            <div class="step-num">02</div>
+            <div class="step-content" style="direction: rtl; text-align: right;">
+              <h4>إتقان الأساسيات</h4>
+              <p>افهم الـ Logic صح؛ من المتغيرات والـ Loops لحد الـ Functions وشروط الكود.</p>
+            </div>
+          </div>
+          
+          <div class="road-step">
+            <div class="step-num">03</div>
+            <div class="step-content" style="direction: rtl; text-align: right;">
+              <h4>الخلاصة في Playlists</h4>
+              <p>وفرنا عليك وقت التدوير بمصادر مختارة من أحسن المعلمين عشان تذاكر بتركيز.</p>
+            </div>
+          </div>
+          
+          <div class="road-step">
+            <div class="step-num">04</div>
+            <div class="step-content" style="direction: rtl; text-align: right;">
+              <h4>طبق بإيدك</h4>
+              <p>وقت الشغل العملي. طبق دروسك في مشاريع تدريبية صغيرة متقسمة لخطوات سهلة.</p>
+            </div>
+          </div>
+          
+          <div class="road-step">
+            <div class="step-num">05</div>
+            <div class="step-content" style="direction: rtl; text-align: right;">
+              <h4>ابني الـ Portfolio</h4>
+              <p>حول كودك لمشاريع حقيقية (موقع، سكريبت، App) وخلي ملف أعمالك يتكلم عنك.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- PLAYLISTS HUB -->
+<section class="pad" id="playlists-hub">
+  <div class="container">
+    <p class="section-label">// 03 — مصادرنا المرشحة</p>
+    
+    <h2 class="section-title">اتعلم البرمجة <span style="color:var(--accent2)">مع أقوي المصادر</span></h2>
+    
+    <p class="section-desc">اختار اللغة اللي حابب تبدأ فيها من القائمة فوق، وهتظهر لك كل الكورسات الخاصة بيها.</p> 
+    <div class="playlist-grid">
+      <a class="playlist-card" href="https://www.youtube.com/cs50" target="_blank">
+        <div class="playlist-thumb" style="background:linear-gradient(135deg,#1e0a4e,#2d1060);">🎓</div>
+        <div class="playlist-info"><div class="playlist-lang">CS Fundamentals · CS50</div><div class="playlist-title">CS50's Introduction to Computer Science — Harvard</div><div class="playlist-meta">Harvard / edX · 11 أسبوع</div></div>
+      </a>
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLWKjhJtqVAbkmRvnFmOd4KhDdlK1oIq23" target="_blank">
+        <div class="playlist-thumb" style="background:linear-gradient(135deg,#1a2040,#0d2035);">🐍</div>
+        <div class="playlist-info"><div class="playlist-lang">Python</div><div class="playlist-title">Python for Everybody — Full Beginner Course</div><div class="playlist-meta">freeCodeCamp · 14 ساعة</div></div>
+      </a>
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLWKjhJtqVAbk2qRZtWSzCIN38JC_NdhW5" target="_blank">
+        <div class="playlist-thumb" style="background:linear-gradient(135deg,#2a1f05,#1a1200);">⚡</div>
+        <div class="playlist-info"><div class="playlist-lang">JavaScript</div><div class="playlist-title">JavaScript Algorithms & Data Structures</div><div class="playlist-meta">freeCodeCamp · 10 ساعات</div></div>
+      </a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=grEKMHGYyns" target="_blank">
+        <div class="playlist-thumb" style="background:linear-gradient(135deg,#2a0a0a,#1a0505);">☕</div>
+        <div class="playlist-info"><div class="playlist-lang">Java</div><div class="playlist-title">Java Full Course for Beginners</div><div class="playlist-meta">Bro Code · 12 ساعة</div></div>
+      </a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=-TkoO8Z07hI" target="_blank">
+        <div class="playlist-thumb" style="background:linear-gradient(135deg,#0a2a1a,#041a10);">⚙️</div>
+        <div class="playlist-info"><div class="playlist-lang">C++</div><div class="playlist-title">C++ Tutorial for Beginners — Full Course</div><div class="playlist-meta">freeCodeCamp · 4 ساعات</div></div>
+      </a>
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLWKjhJtqVAbnSe1qUNMG7AbPmjIG54u88" target="_blank">
+        <div class="playlist-thumb" style="background:linear-gradient(135deg,#1a1008,#0f0800);">🎨</div>
+        <div class="playlist-info"><div class="playlist-lang">HTML/CSS</div><div class="playlist-title">Responsive Web Design — HTML & CSS</div><div class="playlist-meta">freeCodeCamp · 5 ساعات</div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PLAYLIST SECTIONS -->
+<section class="playlist-section" id="playlist-cs50">
+  <div class="container">
+    <button class="section-back-btn" onclick="showAllPlaylists()">← رجوع لكل اللغات</button>
+    <div class="playlist-section-header"><span class="lang-badge-big">🎓</span><div><p class="section-label">// CS Fundamentals</p><h2 class="playlist-section-title" style="color:#8b5cf6;">CS50 — أساسيات علوم الكمبيوتر</h2></div></div>
+    <div class="playlist-grid">
+      <a class="playlist-card" href="https://www.youtube.com/cs50" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#1e0a4e,#2d1060);">🎓</div><div class="playlist-info"><div class="playlist-lang">CS50</div><div class="playlist-title">CS50's Introduction to Computer Science</div><div class="playlist-meta">Harvard · 11 أسبوع · مبتدئ</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLhQjrBAgIEJnSJBCThq-0iVq0kj8CX-G0" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#140a30,#1a0d45);">🖥️</div><div class="playlist-info"><div class="playlist-lang">CS50 · Python</div><div class="playlist-title">CS50's Introduction to Programming with Python</div><div class="playlist-meta">Harvard · 10 ساعات</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLhQjrBAgIEJmHpnGseFO70eDhkBHiw_Y7" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#0a1a2e,#0d1f3c);">🌐</div><div class="playlist-info"><div class="playlist-lang">CS50 · Web</div><div class="playlist-title">CS50's Web Programming with Python and JavaScript</div><div class="playlist-meta">Harvard · 12 ساعة · متوسط</div></div></a>
+    </div>
+  </div>
+</section>
+<section class="playlist-section" id="playlist-py">
+  <div class="container">
+    <button class="section-back-btn" onclick="showAllPlaylists()">← رجوع لكل اللغات</button>
+    <div class="playlist-section-header"><span class="lang-badge-big">🐍</span><div><p class="section-label">// Python</p><h2 class="playlist-section-title" style="color:#4f8cff;">Python — من الصفر للاحتراف</h2></div></div>
+    <div class="playlist-grid">
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLWKjhJtqVAbkmRvnFmOd4KhDdlK1oIq23" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#1a2040,#0d2035);">🐍</div><div class="playlist-info"><div class="playlist-lang">Python · Beginner</div><div class="playlist-title">Python for Everybody</div><div class="playlist-meta">freeCodeCamp · 14 ساعة</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=rfscVS0vtbw" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#0d2035,#091525);">📊</div><div class="playlist-info"><div class="playlist-lang">Python · Full</div><div class="playlist-title">Learn Python — Full Course for Beginners</div><div class="playlist-meta">freeCodeCamp · 4.5 ساعة</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=HGOBQPFzWKo" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#0a1520,#050d15);">🤖</div><div class="playlist-info"><div class="playlist-lang">Python · Intermediate</div><div class="playlist-title">Python OOP & Advanced</div><div class="playlist-meta">Tech with Tim · 6 ساعات</div></div></a>
+    </div>
+  </div>
+</section>
+<section class="playlist-section" id="playlist-js">
+  <div class="container">
+    <button class="section-back-btn" onclick="showAllPlaylists()">← رجوع لكل اللغات</button>
+    <div class="playlist-section-header"><span class="lang-badge-big">⚡</span><div><p class="section-label">// JavaScript</p><h2 class="playlist-section-title" style="color:#f0db4f;">JavaScript — لغة الويب</h2></div></div>
+    <div class="playlist-grid">
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLWKjhJtqVAbk2qRZtWSzCIN38JC_NdhW5" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#2a1f05,#1a1200);">⚡</div><div class="playlist-info"><div class="playlist-lang">JS · Algorithms</div><div class="playlist-title">JavaScript Algorithms & Data Structures</div><div class="playlist-meta">freeCodeCamp · 10 ساعات</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=jS4aFq5-91M" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#1a1500,#0f0d00);">🌐</div><div class="playlist-info"><div class="playlist-lang">JS · Full Course</div><div class="playlist-title">JavaScript Full Course for Beginners</div><div class="playlist-meta">freeCodeCamp · 7 ساعات</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=EfAl9bwzVZk" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#1f1a00,#130f00);">⚙️</div><div class="playlist-info"><div class="playlist-lang">JS · Advanced</div><div class="playlist-title">JavaScript Advanced Concepts</div><div class="playlist-meta">freeCodeCamp · 5 ساعات</div></div></a>
+    </div>
+  </div>
+</section>
+<section class="playlist-section" id="playlist-java">
+  <div class="container">
+    <button class="section-back-btn" onclick="showAllPlaylists()">← رجوع لكل اللغات</button>
+    <div class="playlist-section-header"><span class="lang-badge-big">☕</span><div><p class="section-label">// Java</p><h2 class="playlist-section-title" style="color:#ff6b6b;">Java — لغة الشركات الكبيرة</h2></div></div>
+    <div class="playlist-grid">
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=grEKMHGYyns" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#2a0a0a,#1a0505);">☕</div><div class="playlist-info"><div class="playlist-lang">Java · Full</div><div class="playlist-title">Java Full Course for Beginners</div><div class="playlist-meta">Bro Code · 12 ساعة</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=A74TOX803D0" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#200808,#120404);">📱</div><div class="playlist-info"><div class="playlist-lang">Java · OOP</div><div class="playlist-title">Java Object Oriented Programming</div><div class="playlist-meta">freeCodeCamp · 5 ساعات</div></div></a>
+    </div>
+  </div>
+</section>
+<section class="playlist-section" id="playlist-cpp">
+  <div class="container">
+    <button class="section-back-btn" onclick="showAllPlaylists()">← رجوع لكل اللغات</button>
+    <div class="playlist-section-header"><span class="lang-badge-big">⚙️</span><div><p class="section-label">// C++</p><h2 class="playlist-section-title" style="color:#00e5a0;">C++ — السرعة والقوة</h2></div></div>
+    <div class="playlist-grid">
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=-TkoO8Z07hI" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#0a2a1a,#041a10);">⚙️</div><div class="playlist-info"><div class="playlist-lang">C++ · Beginner</div><div class="playlist-title">C++ Tutorial for Beginners</div><div class="playlist-meta">freeCodeCamp · 4 ساعات</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=8jLOx1hD3_o" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#041a10,#020d08);">🎮</div><div class="playlist-info"><div class="playlist-lang">C++ · Advanced</div><div class="playlist-title">C++ Beginner to Advanced</div><div class="playlist-meta">freeCodeCamp · 31 ساعة</div></div></a>
+    </div>
+  </div>
+</section>
+<section class="playlist-section" id="playlist-htmlcss">
+  <div class="container">
+    <button class="section-back-btn" onclick="showAllPlaylists()">← رجوع لكل اللغات</button>
+    <div class="playlist-section-header"><span class="lang-badge-big">🎨</span><div><p class="section-label">// HTML/CSS</p><h2 class="playlist-section-title" style="color:#ff9a56;">HTML/CSS — أساس كل موقع</h2></div></div>
+    <div class="playlist-grid">
+      <a class="playlist-card" href="https://www.youtube.com/playlist?list=PLWKjhJtqVAbnSe1qUNMG7AbPmjIG54u88" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#1a1008,#0f0800);">🎨</div><div class="playlist-info"><div class="playlist-lang">HTML/CSS · Responsive</div><div class="playlist-title">Responsive Web Design</div><div class="playlist-meta">freeCodeCamp · 5 ساعات</div></div></a>
+      <a class="playlist-card" href="https://www.youtube.com/watch?v=mU6anWqZJcc" target="_blank"><div class="playlist-thumb" style="background:linear-gradient(135deg,#1a0f08,#100a04);">🖌️</div><div class="playlist-info"><div class="playlist-lang">HTML/CSS · Full</div><div class="playlist-title">HTML and CSS Full Course</div><div class="playlist-meta">freeCodeCamp · 6 ساعات</div></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="pad" id="projects" style="background:var(--bg2);">
+  <div class="container">
+    <p class="section-label">// 04 — وقت التنفيذ</p>
+    <h2 class="section-title">سيبك من النظري.. <span style="color:var(--accent)">وانزل الملعب</span></h2>
+    <p class="section-desc">
+      البرمجة مش مجرد فيديوهات بتشوفها؛ البرمجة هي إن إيدك "تتوسخ" بالكود. ابدأ طبق المشاريع دي عشان تثبت لنفسك إنك بقيت مبرمج بجد
+    </p>     <div class="projects-grid">
+      <div class="project-card proj-cs50">
+        <div class="proj-header"><span class="proj-lang-badge">CS FUNDAMENTALS</span><span class="proj-difficulty">مبتدئ</span></div>
+        <h4>🎓 لعبة الأسئلة والأجوبة (Quiz Game)</h4>
+        <p>ابني لعبة أسئلة بسيطة بلغة C تستخدم مفاهيم CS50 الأساسية من شروط وحلقات وإدخال من المستخدم.</p>
+        <div class="proj-skills"><span class="proj-skill">conditions</span><span class="proj-skill">loops</span><span class="proj-skill">arrays</span><span class="proj-skill">user input</span></div>
+        <div class="proj-steps">
+          <div class="proj-steps-title">// خطوات التنفيذ</div>
+          <div class="proj-step-item">عرف مصفوفة فيها 5 أسئلة وإجاباتها</div>
+          <div class="proj-step-item">استقبل إجابة المستخدم بـ get_string()</div>
+          <div class="proj-step-item">قارن الإجابة وأضف نقطة لو صح</div>
+          <div class="proj-step-item">اعرض النتيجة النهائية في الآخر</div>
+        </div>
+      </div>
+      <div class="project-card proj-py">
+        <div class="proj-header"><span class="proj-lang-badge">PYTHON</span><span class="proj-difficulty">مبتدئ</span></div>
+        <h4>🐍 حاسبة ذكية بالـ Terminal</h4>
+        <p>ابني حاسبة تقدر تجمع وتطرح وتضرب وتقسم، مع التحقق من الإدخال وحماية من القسمة على صفر.</p>
+        <div class="proj-skills"><span class="proj-skill">functions</span><span class="proj-skill">loops</span><span class="proj-skill">try/except</span><span class="proj-skill">input</span></div>
+        <div class="proj-steps">
+          <div class="proj-steps-title">// خطوات التنفيذ</div>
+          <div class="proj-step-item">اعمل function لكل عملية حسابية</div>
+          <div class="proj-step-item">استقبل إدخال المستخدم وتحقق منه</div>
+          <div class="proj-step-item">استخدم try/except للتعامل مع الأخطاء</div>
+          <div class="proj-step-item">اعمل loop يخلي البرنامج يشتغل باستمرار</div>
+        </div>
+      </div>
+      <div class="project-card proj-js">
+        <div class="proj-header"><span class="proj-lang-badge">JAVASCRIPT</span><span class="proj-difficulty">مبتدئ–متوسط</span></div>
+        <h4>⚡ قائمة مهام تفاعلية (To-Do App)</h4>
+        <p>ابني تطبيق قائمة مهام كامل في المتصفح — أضف، احذف، وعلّم المهام كمنتهية بدون أي framework.</p>
+        <div class="proj-skills"><span class="proj-skill">DOM</span><span class="proj-skill">events</span><span class="proj-skill">localStorage</span><span class="proj-skill">arrays</span></div>
+        <div class="proj-steps">
+          <div class="proj-steps-title">// خطوات التنفيذ</div>
+          <div class="proj-step-item">صمم الواجهة بـ HTML وـ CSS</div>
+          <div class="proj-step-item">اربط زر الإضافة بحدث click</div>
+          <div class="proj-step-item">احفظ المهام في مصفوفة وعرضها ديناميكياً</div>
+          <div class="proj-step-item">استخدم localStorage لحفظ البيانات</div>
+        </div>
+      </div>
+      <div class="project-card proj-java">
+        <div class="proj-header"><span class="proj-lang-badge">JAVA</span><span class="proj-difficulty">متوسط</span></div>
+        <h4>☕ نظام إدارة طلاب بـ OOP</h4>
+        <p>ابني نظام بسيط لإدارة بيانات الطلاب يستخدم مفاهيم البرمجة الكائنية بشكل حقيقي ومنظم.</p>
+        <div class="proj-skills"><span class="proj-skill">classes</span><span class="proj-skill">ArrayList</span><span class="proj-skill">methods</span><span class="proj-skill">constructors</span></div>
+        <div class="proj-steps">
+          <div class="proj-steps-title">// خطوات التنفيذ</div>
+          <div class="proj-step-item">اعمل class Student بخصائص الطالب</div>
+          <div class="proj-step-item">استخدم ArrayList لتخزين الطلاب</div>
+          <div class="proj-step-item">اعمل methods للإضافة والبحث والحذف</div>
+          <div class="proj-step-item">اعرض قائمة الطلاب وحساب المتوسطات</div>
+        </div>
+      </div>
+      <div class="project-card proj-cpp">
+        <div class="proj-header"><span class="proj-lang-badge">C++</span><span class="proj-difficulty">متقدم</span></div>
+        <h4>⚙️ لعبة خمن الرقم مع الـ High Score</h4>
+        <p>ابني لعبة خمن الرقم بمحاولات محدودة وسجل أعلى النتائج، مع استخدام المؤشرات وإدارة الذاكرة.</p>
+        <div class="proj-skills"><span class="proj-skill">pointers</span><span class="proj-skill">random</span><span class="proj-skill">structs</span><span class="proj-skill">file I/O</span></div>
+        <div class="proj-steps">
+          <div class="proj-steps-title">// خطوات التنفيذ</div>
+          <div class="proj-step-item">ولد رقم عشوائي بـ rand() وـ srand()</div>
+          <div class="proj-step-item">اعمل struct لتخزين بيانات اللعبة</div>
+          <div class="proj-step-item">احسب النقاط حسب عدد المحاولات</div>
+          <div class="proj-step-item">احفظ الـ high score في ملف نصي</div>
+        </div>
+      </div>
+      <div class="project-card proj-html">
+        <div class="proj-header"><span class="proj-lang-badge">HTML / CSS</span><span class="proj-difficulty">مبتدئ</span></div>
+        <h4>🎨 صفحة بورتفوليو شخصية</h4>
+        <p>ابني صفحة بورتفوليو احترافية تعرض مهاراتك ومشاريعك — أول حاجة تتحدث عنك للمشغلين.</p>
+        <div class="proj-skills"><span class="proj-skill">flexbox</span><span class="proj-skill">grid</span><span class="proj-skill">responsive</span><span class="proj-skill">animations</span></div>
+        <div class="proj-steps">
+          <div class="proj-steps-title">// خطوات التنفيذ</div>
+          <div class="proj-step-item">اعمل section للـ Hero مع اسمك وصورتك</div>
+          <div class="proj-step-item">أضف قسم مهاراتك بـ CSS Grid</div>
+          <div class="proj-step-item">اعرض مشاريعك في كروت بـ Flexbox</div>
+          <div class="proj-step-item">اضبط الـ responsive للموبايل</div>
+        </div>
+      </div>
+      <div class="project-card proj-cta" style="display:flex;flex-direction:column;justify-content:center;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🚀</div>
+       <h4 style="color:var(--accent); font-size:1.15rem; margin-bottom:0.75rem; direction: rtl; unicode-bidi: isolate;">
+    الـ Portfolio بتاعك محتاج شغل 💚
+</h4>
+        <p style="direction: rtl; unicode-bidi: isolate; line-height: 1.6;">
+  سيبك من الكورسات اللي مابتخلصش، البرمجة يعني مشاريع! مفيش مشروع "صغير"، كل كود بتكتبه هو سطر جديد في الـ CV بتاعك وبيخلي الـ GitHub ينور. ابدأ دلوقتي وجمّع خبرة حقيقية تقربك من أول وظيفة وتخلي الشركات هي اللي تدور عليك.
+</p>
+        <div style="margin-top:1.5rem;"><a href="#languages" class="btn-primary" style="font-size:0.85rem;padding:0.65rem 1.5rem;">يلا اجري كمل اللي بدأته →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CodePath</div>
+  <div class="footer-copy">
+  ©️ 2026 CodePath · اتعمل بكل ❤️ لكل مبرمج بيسعى
+</div>
+  <div class="footer-links">
+    <a href="#languages">اللغات</a>
+    <a href="#roadmap">المسار</a>
+    <a href="#playlists-hub">الفيديوهات</a>
+    <a href="#projects">المشاريع</a>
+  </div>
+</footer>
+
+<script>
+  let userName = '';
+
+  /* ── TEAM ── */
+  // teamMembers comes from team-data.js (generated by the .bat file)
+  // Fallback if the file wasn't generated yet
+  if (typeof teamMembers === 'undefined') {
+    var teamMembers = [
+      "Liqaa Hossam El-din","Nouran Osman Ahmed","Shahd Sobhy Ali Shawky",
+      "Fatma El-Baz El-Sayed","Mariam Helmy Abdel-Azim","Lamia Mohamed Mohammed",
+      "Maiada Ibrahim Awed","Merna Ramadan El-Sayed","Mennatullah Hany Mohamed",
+      "Mariam Ashraf Gamal","Shams Suleiman Galal","Mennatullah Mohamed Abdullah",
+      "Hagar Mohamed Mahmoud","Shaimaa Hisham Osman✈️","Farida Khaled Abdel-Hakim",
+      "Nada Kamal Abu El-Hassan","Hana Hassan Asaad","Mennatullah Sheriff El-Hawary",
+      "Shahd Hany Rashid","Mennatullah Mahmoud"
+    ];
+  }
+
+  function getInitials(name) {
+    const clean = name.replace(/[✈️✈️]/g, '').trim();
+    const parts = clean.split(' ').filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.substring(0, 2).toUpperCase();
+  }
+
+  function buildTeamGrid() {
+    const grid = document.getElementById('teamGrid');
+    grid.innerHTML = '';
+    teamMembers.forEach(function(name) {
+      const n = typeof name === 'object' ? name.name : name;
+      const card = document.createElement('div');
+      card.className = 'team-card';
+     const isLeader = (n === "Farida Khaled Abdel-Hakim");
+const badgeHTML = isLeader ? '<span class="leader-badge">Leader</span>' : '';
+
+card.innerHTML = `
+    <div class="team-avatar">${getInitials(n)}</div>
+    ${badgeHTML}
+    <div class="team-name">${n}</div>
+`;
+      grid.appendChild(card);
+    });
+  }
+
+  function openTeamModal() {
+    buildTeamGrid();
+    document.getElementById('teamModalOverlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeTeamModal() {
+    document.getElementById('teamModalOverlay').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  function closeTeamModalOnBg(e) {
+    if (e.target === document.getElementById('teamModalOverlay')) closeTeamModal();
+  }
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeTeamModal(); });
+
+  /* ── WELCOME ── */
+  function startJourney() {
+    const nameInput = document.getElementById('userName');
+    const greetingEl = document.getElementById('welcomeGreeting');
+    const modal = document.getElementById('welcomeModal');
+    userName = nameInput.value.trim();
+    if (userName) {
+      greetingEl.textContent = 'اهلا بيكي يا ' + userName + '💚متقلقش احنا معاك في كل خطوة';
+      greetingEl.classList.add('show');
+      setTimeout(function() {
+        modal.classList.remove('show');
+        updateNavGreeting();
+        refreshMotivation();
+      }, 2000);
+    } else {
+      nameInput.style.borderColor = '#ff6b6b';
+      setTimeout(function() { nameInput.style.borderColor = 'var(--border2)'; }, 1000);
+    }
+  }
+  document.getElementById('userName').addEventListener('keypress', function(e) { if (e.key === 'Enter') startJourney(); });
+  function updateNavGreeting() {
+    if (userName) {
+      var el = document.getElementById('navGreeting');
+      el.textContent = 'اهلا ' + userName + '!';
+      el.style.display = 'block';
+    }
+  }
+  window.addEventListener('load', function() { setTimeout(function() { document.getElementById('welcomeModal').classList.add('show'); }, 500); });
+
+  /* ── PLAYLISTS ── */
+  var allPlaylistSections = document.querySelectorAll('.playlist-section');
+  var hub = document.getElementById('playlists-hub');
+  function showPlaylist(lang) {
+    hub.style.display = 'none';
+    allPlaylistSections.forEach(function(s) { s.classList.remove('active'); });
+    var target = document.getElementById('playlist-' + lang);
+    if (target) { target.classList.add('active'); setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
+  }
+  function showAllPlaylists() {
+    allPlaylistSections.forEach(function(s) { s.classList.remove('active'); });
+    hub.style.display = '';
+    setTimeout(function() { hub.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+  }
+
+  /* ── QUOTES ── */
+  var quotes = [
+    { text: "Every expert was once a beginner.\nYour journey starts with a single line of code.", sub: "Don't wait for the perfect moment — write your first program today.", accent: "line of code" },
+    { text: "أحسن وقت تتعلم برمجة كان امبارح.\nتاني أحسن وقت دلوقتي.", sub: "آلاف المبرمجين بدأوا من نفس المكان اللي إنت فيه. الفرق إنهم ما وقفوش.", accent: "دلوقتي" },
+    { text: "The code you write today\nwill run long after you've forgotten writing it.", sub: "Build something real. Break it. Fix it. Ship it. That's how legends are made.", accent: "legends" },
+    { text: "البرمجة مش موهبة — هي عادة.\nاتمرن كل يوم ولو لمدة ٣٠ دقيقة.", sub: "الاستمرارية أهم من الموهبة. إنت تقدر — بس لازم تكمل.", accent: "تكمل" },
+    { text: "Debug your doubts.\nCompile your courage.\nRun your dreams.", sub: "Every error message is a lesson in disguise. Welcome them.", accent: "dreams" }
+  ];
+  var currentQuote = 0, typeInterval = null, quoteAutoPlay = null;
+  function buildDots() {
+    var d = document.getElementById('motivationDots'); d.innerHTML = '';
+    quotes.forEach(function(_, i) { var dot = document.createElement('div'); dot.className = 'mdot' + (i===0?' active':''); dot.onclick = function() { goToQuote(i); }; d.appendChild(dot); });
+  }
+  function typeText(text, el, cb) {
+    clearInterval(typeInterval); el.innerHTML = ''; var i = 0;
+    typeInterval = setInterval(function() {
+      if (i < text.length) { el.innerHTML = formatQuoteHTML(text.slice(0,i+1), quotes[currentQuote].accent); i++; }
+      else { clearInterval(typeInterval); if (cb) cb(); }
+    }, 28);
+  }
+  function formatQuoteHTML(text, accent) {
+    return text.split('\n').map(function(line,idx,arr) {
+      return line.replace(new RegExp('('+accent+')','g'),'<span class="hi">$1</span>') + (idx<arr.length-1?'<br>':'');
+    }).join('');
+  }
+  function renderQuote(idx) {
+    var q = quotes[idx];
+    var textEl = document.getElementById('quoteText'), subEl = document.getElementById('motivationSub'), cursor = document.getElementById('quoteCursor');
+    cursor.style.display = 'inline-block'; subEl.style.opacity = '0';
+    typeText(q.text, textEl, function() { cursor.style.display='none'; subEl.textContent=q.sub; subEl.style.transition='opacity 0.6s'; subEl.style.opacity='1'; });
+    document.querySelectorAll('.mdot').forEach(function(d,i) { d.classList.toggle('active',i===idx); });
+  }
+  function goToQuote(idx) { currentQuote=idx; renderQuote(idx); resetAutoPlay(); }
+  function nextQuote() { goToQuote((currentQuote+1)%quotes.length); }
+  function prevQuote() { goToQuote((currentQuote-1+quotes.length)%quotes.length); }
+  function resetAutoPlay() { clearInterval(quoteAutoPlay); quoteAutoPlay=setInterval(nextQuote,7000); }
+  function refreshMotivation() { renderQuote(currentQuote); }
+  buildDots(); renderQuote(0); resetAutoPlay();
+
+  /* ── SMOOTH SCROLL ── */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var href = a.getAttribute('href');
+      if (href==='#playlists-hub') return;
+      var target = document.querySelector(href);
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    });
+  });
+
+  /* ── SCROLL REVEAL ── */
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) { if (e.isIntersecting) { e.target.style.animation='fadeUp 0.6s both'; observer.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.lang-card, .project-card, .playlist-card, .road-step, .spec-card').forEach(function(el) {
+    el.style.opacity='0'; observer.observe(el);
+  });
+</script>
+</body>
+</html>
